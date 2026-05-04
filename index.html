@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>Entel Direcciones IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="panel assistant-panel">
+        <header class="brand-row">
+          <div class="entel-logo" aria-hidden="true">entel</div>
+          <span class="badge">Prototipo IA</span>
+        </header>
+
+        <div class="assistant-card">
+          <h1>Ingresa tu direccion en lenguaje natural V 1.3</h1>
+          <p>
+            Escribe como hablas. Ejemplo: "Vivo en Apoquindo 3000, oficina 1204,
+            Las Condes, Region Metropolitana".
+          </p>
+
+          <div class="chat-box" id="chatBox">
+            <div class="bubble assistant">
+              Hola, soy Entelin. Te ayudo con direcciones para completar el
+              formulario de Entel.
+            </div>
+          </div>
+
+          <label class="country-row">
+            <span class="country-row-label">Pais de la direccion</span>
+            <select id="countrySelect" aria-label="Pais de la direccion">
+              <option value="cl">Chile</option>
+              <option value="pe">Peru</option>
+            </select>
+            <small class="country-hint" id="countryHint"></small>
+          </label>
+
+          <form id="addressForm" class="input-row">
+            <input
+              id="addressInput"
+              type="text"
+              placeholder="Ej: Av. Providencia 1234, depto 21, Providencia, Region Metropolitana"
+              autocomplete="off"
+              required
+            />
+            <button type="submit">Enviar</button>
+            <button type="button" id="clearChatBtn" class="secondary-btn">Limpiar chat</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel result-panel">
+        <div class="result-card">
+          <h2>Direccion normalizada</h2>
+          <p>Salida a campos estructurados del formulario Entel.</p>
+
+          <div class="fields-grid">
+            <label>
+              Region
+              <input id="regionField" readonly />
+            </label>
+            <label>
+              Comuna
+              <input id="comunaField" readonly />
+            </label>
+            <label>
+              Calle
+              <input id="calleField" readonly />
+            </label>
+            <label>
+              Numero
+              <input id="numeroField" readonly />
+            </label>
+            <label>
+              Depto / Casa / Oficina
+              <input id="unidadField" readonly />
+            </label>
+          </div>
+
+          <section class="confidence-card" aria-live="polite">
+            <div class="confidence-header">
+              <span>Confianza IA</span>
+              <strong id="confidenceLabel">-</strong>
+            </div>
+            <div class="confidence-track">
+              <div id="confidenceFill" class="confidence-fill"></div>
+            </div>
+            <small id="confidenceMeta">Sin analisis todavia.</small>
+          </section>
+
+          <details class="config-box">
+            <summary>Configurar IA (opcional)</summary>
+            <label>
+              URL backend (Cloudflare Worker)
+              <input id="apiUrlField" placeholder="https://tu-worker.workers.dev/api/parse" />
+            </label>
+            <label>
+              Umbral minimo de confianza (%)
+              <input
+                id="confidenceThresholdField"
+                type="number"
+                min="0"
+                max="100"
+                step="1"
+                placeholder="65"
+              />
+            </label>
+            <small>
+              Si no configuras URL, se usa parser local por reglas.
+            </small>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

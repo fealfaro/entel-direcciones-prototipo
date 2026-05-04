@@ -1,0 +1,9 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "entel-direcciones-prototipo",
+  "main": "cloudflare-worker.js",
+  "compatibility_date": "2026-04-29",
+  "observability": { "enabled": true },
+  "assets": { "directory": "." },
+  "compatibility_flags": ["nodejs_compat"]
+}
