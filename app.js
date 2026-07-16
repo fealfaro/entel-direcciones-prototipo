@@ -9,7 +9,13 @@ const confidenceMeta = document.getElementById("confidenceMeta");
 const confidenceThresholdField = document.getElementById("confidenceThresholdField");
 const countrySelect = document.getElementById("countrySelect");
 const countryHint = document.getElementById("countryHint");
+const appShell = document.querySelector(".app-shell");
+const mobileTabs = document.querySelectorAll(".mobile-tab");
+const resultTabBadge = document.getElementById("resultTabBadge");
+const viewResultsCta = document.getElementById("viewResultsCta");
+const backToChatBtn = document.getElementById("backToChatBtn");
 const DEFAULT_API_URL = "https://app.pipe.cl/api/parse";
+const MOBILE_BREAKPOINT = 1024;
 
 const fieldMap = {
   region: document.getElementById("regionField"),
@@ -101,6 +107,7 @@ confidenceThresholdField.value =
   localStorage.getItem("entel_confidence_threshold") ?? "65";
 countrySelect.value = localStorage.getItem("entel_country") ?? "cl";
 updateCountryHint();
+initMobileTabs();
 
 apiUrlField.addEventListener("change", () => {
   localStorage.setItem("entel_api_url", apiUrlField.value.trim());
@@ -124,6 +131,93 @@ countrySelect.addEventListener("change", () => {
   localStorage.setItem("entel_country", countrySelect.value);
   updateCountryHint();
 });
+
+function isMobileViewport() {
+  return window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT}px)`).matches;
+}
+
+function setMobileTab(tabName, { clearBadge = false } = {}) {
+  if (!appShell) return;
+  appShell.dataset.mobileTab = tabName;
+
+  mobileTabs.forEach((tab) => {
+    const isActive = tab.dataset.tab === tabName;
+    tab.classList.toggle("is-active", isActive);
+    tab.setAttribute("aria-selected", String(isActive));
+  });
+
+  if (clearBadge || tabName === "result") {
+    hideResultBadge();
+  }
+
+  if (tabName === "customer" && isMobileViewport()) {
+    requestAnimationFrame(() => {
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+  }
+}
+
+function showResultBadge() {
+  if (!resultTabBadge) return;
+  resultTabBadge.hidden = false;
+  if (viewResultsCta) viewResultsCta.hidden = false;
+}
+
+function hideResultBadge() {
+  if (resultTabBadge) resultTabBadge.hidden = true;
+  if (viewResultsCta) viewResultsCta.hidden = true;
+}
+
+function notifyResultsReady(parsed) {
+  if (!isMobileViewport()) return;
+  const hasAnyField =
+    Boolean(parsed.region) ||
+    Boolean(parsed.comuna) ||
+    Boolean(parsed.calle) ||
+    Boolean(parsed.numero) ||
+    Boolean(parsed.unidad);
+  if (!hasAnyField) return;
+
+  const completeEnough =
+    Boolean(parsed.calle) &&
+    Boolean(parsed.numero) &&
+    !parsed.missingFields?.length;
+
+  showResultBadge();
+  if (completeEnough) {
+    setMobileTab("result", { clearBadge: true });
+  }
+}
+
+function initMobileTabs() {
+  mobileTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      setMobileTab(tab.dataset.tab || "customer", {
+        clearBadge: tab.dataset.tab === "result",
+      });
+    });
+  });
+
+  viewResultsCta?.addEventListener("click", () => {
+    setMobileTab("result", { clearBadge: true });
+  });
+
+  backToChatBtn?.addEventListener("click", () => {
+    setMobileTab("customer");
+  });
+
+  window.addEventListener("resize", () => {
+    if (!isMobileViewport() && appShell) {
+      appShell.dataset.mobileTab = "customer";
+      mobileTabs.forEach((tab) => {
+        const isCustomer = tab.dataset.tab === "customer";
+        tab.classList.toggle("is-active", isCustomer);
+        tab.setAttribute("aria-selected", String(isCustomer));
+      });
+      hideResultBadge();
+    }
+  });
+}
 
 function addBubble(text, role = "assistant") {
   const bubble = document.createElement("div");
@@ -389,6 +483,7 @@ form.addEventListener("submit", async (event) => {
       clarificationAttempts += 1;
       addBubble(followUp);
       conversationMemory.push(`Asistente: ${followUp}`);
+      notifyResultsReady(parsed);
       return;
     }
     pendingClarification = null;
@@ -401,6 +496,7 @@ form.addEventListener("submit", async (event) => {
         : entelinMessage("Listo. Ya separe tu direccion en campos estructurados.");
     addBubble(doneMessage);
     conversationMemory.push(`Asistente: ${doneMessage}`);
+    notifyResultsReady(parsed);
   } catch (error) {
     const parsedRaw = fallbackParse(address, getRecentContext(), country);
     const parsed = mergeResults(lastResult, parsedRaw);
@@ -422,6 +518,7 @@ form.addEventListener("submit", async (event) => {
     }
     addBubble(fallbackMessage);
     conversationMemory.push(`Asistente: ${fallbackMessage}`);
+    notifyResultsReady(parsed);
   }
 });
 
@@ -445,4 +542,7 @@ clearChatBtn?.addEventListener("click", () => {
   confidenceLabel.textContent = "-";
   confidenceFill.style.width = "0%";
   confidenceMeta.textContent = "Sin analisis todavia.";
+  hideResultBadge();
+  setMobileTab("customer");
+  addressInput?.focus({ preventScroll: true });
 });

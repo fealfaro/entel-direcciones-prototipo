@@ -8,6 +8,8 @@
   --accent: #00a9ff;
   --accent-2: #0079ff;
   --border: #242a3f;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 * {
@@ -32,6 +34,10 @@ body {
   padding: 0 20px;
 }
 
+.mobile-tabs {
+  display: none;
+}
+
 .panel {
   background: linear-gradient(165deg, rgba(27, 36, 58, 0.9), rgba(13, 17, 29, 0.92));
   border: 1px solid var(--border);
@@ -41,6 +47,8 @@ body {
 
 .assistant-panel {
   padding: 28px;
+  display: flex;
+  flex-direction: column;
 }
 
 .brand-row {
@@ -48,6 +56,7 @@ body {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 18px;
+  flex-shrink: 0;
 }
 
 .entel-logo {
@@ -67,6 +76,13 @@ body {
   border: 1px solid rgba(0, 169, 255, 0.5);
   border-radius: 999px;
   padding: 6px 12px;
+}
+
+.assistant-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .assistant-card h1 {
@@ -92,6 +108,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 .bubble {
@@ -113,11 +131,26 @@ body {
   color: #fff;
 }
 
+.composer {
+  flex-shrink: 0;
+}
+
 .input-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 12px;
   align-items: center;
+}
+
+.input-actions {
+  display: contents;
+}
+
+.view-results-cta {
+  display: none;
+  width: 100%;
+  margin: 0 0 10px;
+  min-height: 48px;
 }
 
 .country-row {
@@ -150,12 +183,14 @@ body {
 }
 
 input,
-button {
+button,
+select {
   border-radius: 12px;
   border: 1px solid var(--border);
   background: var(--panel-soft);
   color: var(--text);
   font-size: 1rem;
+  font-family: inherit;
 }
 
 input {
@@ -181,6 +216,10 @@ button {
 
 .result-panel {
   padding: 28px 24px;
+}
+
+.result-mobile-header {
+  display: none;
 }
 
 .result-card h2 {
@@ -267,31 +306,164 @@ button {
   display: inline-block;
 }
 
+.back-to-chat-btn {
+  display: none;
+}
+
 @media (max-width: 1024px) {
+  body {
+    background: var(--bg);
+  }
+
   .app-shell {
     grid-template-columns: 1fr;
-    margin: 14px auto 24px;
-    padding: 0 12px;
-    gap: 12px;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    min-height: 100dvh;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: calc(10px + var(--safe-top)) 12px 10px;
+    background: rgba(9, 11, 16, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .mobile-tab {
+    position: relative;
+    min-height: 44px;
+    border-radius: 12px;
+    background: #151a28;
+    border: 1px solid var(--border);
+    color: #b7c5e4;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0 10px;
+  }
+
+  .mobile-tab.is-active {
+    background: linear-gradient(135deg, #0073ff, #00b6ff);
+    border-color: transparent;
+    color: #fff;
+  }
+
+  .tab-badge {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    min-width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: #ff5f6d;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;
+    line-height: 1;
+  }
+
+  .tab-badge[hidden] {
+    display: none !important;
   }
 
   .panel {
-    min-height: auto;
-    border-radius: 18px;
-  }
-
-  .chat-box {
-    min-height: 260px;
-    max-height: 44dvh;
+    min-height: 0;
+    border-radius: 0;
+    border: none;
+    background: radial-gradient(circle at top left, #10234d, var(--bg) 55%);
   }
 
   .assistant-panel,
   .result-panel {
-    padding: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .assistant-panel {
+    padding: 12px 14px 0;
+  }
+
+  .result-panel {
+    padding: 12px 14px calc(12px + var(--safe-bottom));
+  }
+
+  .app-shell[data-mobile-tab="customer"] .result-panel,
+  .app-shell[data-mobile-tab="result"] .assistant-panel {
+    display: none;
+  }
+
+  .app-shell[data-mobile-tab="customer"] .assistant-panel,
+  .app-shell[data-mobile-tab="result"] .result-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .brand-row {
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    font-size: 0.7rem;
+    padding: 5px 10px;
   }
 
   .assistant-card h1 {
-    font-size: 1.15rem;
+    font-size: 1.05rem;
+    margin: 0 0 4px;
+    line-height: 1.25;
+  }
+
+  .assistant-lead {
+    display: none;
+  }
+
+  .chat-box {
+    flex: 1;
+    min-height: 0;
+    max-height: none;
+    margin: 8px 0 0;
+    border-radius: 14px;
+    padding: 12px;
+  }
+
+  .composer {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    margin: 0 -14px;
+    padding: 10px 14px calc(10px + var(--safe-bottom));
+    background: linear-gradient(180deg, rgba(9, 11, 16, 0), rgba(9, 11, 16, 0.96) 18%, #0b0f18 40%);
+    border-top: 1px solid rgba(36, 42, 63, 0.65);
+  }
+
+  .country-row {
+    margin-bottom: 8px;
+  }
+
+  .country-row-label {
+    font-size: 0.8rem;
+  }
+
+  .country-row select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .country-hint {
+    display: none;
   }
 
   .input-row {
@@ -299,16 +471,20 @@ button {
     gap: 8px;
   }
 
+  .input-actions {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 8px;
+  }
+
+  .input-row input {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
   .input-row button {
     width: 100%;
-  }
-
-  .brand-row {
-    margin-bottom: 12px;
-  }
-
-  .badge {
-    font-size: 0.72rem;
+    min-height: 48px;
   }
 
   .bubble {
@@ -316,11 +492,65 @@ button {
     font-size: 0.95rem;
   }
 
+  .result-mobile-header {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .back-to-chat-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    background: #1e263a;
+    border: 1px solid #334061;
+    color: #dce6ff;
+    font-size: 0.88rem;
+  }
+
+  .result-card {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 8px;
+  }
+
+  .result-card h2 {
+    margin-top: 4px;
+    font-size: 1.15rem;
+  }
+
+  .fields-grid {
+    margin-top: 12px;
+    gap: 10px;
+  }
+
+  .fields-grid input {
+    font-size: 16px;
+    min-height: 48px;
+  }
+
+  .view-results-cta:not([hidden]) {
+    display: block;
+  }
+
   .config-box {
     margin-top: 16px;
   }
 
   .config-box summary {
-    padding: 6px 0;
+    padding: 10px 0;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+/* CTA lives in assistant panel on mobile; keep hidden on desktop */
+@media (min-width: 1025px) {
+  .view-results-cta,
+  .mobile-tabs,
+  .result-mobile-header,
+  .back-to-chat-btn {
+    display: none !important;
   }
 }
